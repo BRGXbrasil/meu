@@ -45,6 +45,12 @@ body{padding-bottom:40px}
 .ticket-row .rowbtns{display:flex;gap:4px}
 .ticket-row .rowbtns button{background:none;border:none;color:var(--ink-soft);font-size:11px;cursor:pointer;padding:2px}
 .ticket-summary{display:flex;justify-content:space-between;padding-top:10px;margin-top:4px;border-top:1px solid var(--line)}
+
+/* Arrastar um lançamento pra outro ciclo */
+.drag-handle{flex:0 0 auto;cursor:grab;color:var(--ink-soft);font-size:14px;line-height:1;padding:4px 2px;touch-action:none;user-select:none}
+.drag-handle:active{cursor:grabbing}
+.ticket.drop-target{outline:2px dashed var(--accent2);outline-offset:-2px;background:var(--track)}
+.drag-ghost{position:fixed;z-index:999;pointer-events:none;opacity:.92;box-shadow:0 10px 26px rgba(0,0,0,.35);background:var(--card);border-radius:12px;margin:0}
 .ticket-summary .lbl{font:700 11px/1 Inter,sans-serif;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
 .ticket-summary .val{font:700 15px/1 Newsreader,Georgia,serif;color:var(--good)}
 
@@ -111,7 +117,8 @@ body{padding-bottom:40px}
   <div id="pendenciasBox"></div>
 
   <div>
-    <p class="section-label" style="margin-bottom:8px">Ciclos do mês</p>
+    <p class="section-label" style="margin-bottom:4px">Próximos ciclos</p>
+    <p style="font:400 12px/1.5 Inter,sans-serif;color:var(--ink-soft);margin:0 0 10px">Segure o ⠿ e arraste um lançamento pra outro ciclo (inclusive do mês seguinte) pra mudar a quinzena em que ele cai.</p>
     <div id="ciclos" style="display:flex;flex-direction:column;gap:12px"></div>
   </div>
 
@@ -272,11 +279,19 @@ body{padding-bottom:40px}
   function todayYM(){ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
   function ymOf(dateStr){ return dateStr ? dateStr.slice(0,7) : null; }
   function daysInMonth(y,m){ return new Date(y, m, 0).getDate(); }
+  function nextYM(ym){
+    const [y,m] = ym.split('-').map(Number);
+    const d = new Date(y, m, 1); // m já é 1-indexado, então isso cai no 1º dia do mês seguinte
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  }
 
-  function ensureMonthGenerated(){
-    const now = new Date();
-    const ym = todayYM();
-    const dim = daysInMonth(now.getFullYear(), now.getMonth()+1);
+  /* Gera os lançamentos de um mês (padrão: mês corrente). Chamada também pro mês
+     seguinte no boot, pra sempre existir uma tabela de destino pra arrastar um
+     lançamento adiante (ex: aluguel do dia 5 pro dia 20 do mês que vem). */
+  function ensureMonthGenerated(ym){
+    ym = ym || todayYM();
+    const [y,m] = ym.split('-').map(Number);
+    const dim = daysInMonth(y, m);
     recorrencias.forEach(rec=>{
       const already = lancamentos.some(l => l.recId===rec.id && ymOf(l.data)===ym)
         || removidos.includes(rec.id+'|'+ym);
@@ -374,24 +389,31 @@ body{padding-bottom:40px}
     });
   }
 
+  const MES_ABREV = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  function labelCiclo(dataISO){
+    const [, m, d] = dataISO.split('-').map(Number);
+    return parseInt(d,10) + ' de ' + MES_ABREV[m-1];
+  }
+
   function renderCiclos(){
-    const ym = todayYM();
-    /* Agrupa pelo dia real do lançamento (l.data), não pelo diaDoMes da recorrência —
-       assim um item movido pra outro dia este mês (ex: aluguel do dia 5 pro dia 20)
-       aparece de fato no ciclo certo, sem precisar duplicar a recorrência. */
-    const mesLanc = lancamentos.filter(l => ymOf(l.data)===ym && l.recId);
-    const dias = [...new Set(mesLanc.map(l=>parseInt(l.data.slice(-2),10)))].sort((a,b)=>a-b);
+    /* Lista contínua, do hoje em diante, cruzando meses — não só "o mês corrente".
+       Agrupa pelo dia real do lançamento (l.data), não pelo diaDoMes da recorrência,
+       pra um item arrastado/movido pra outro dia aparecer de fato no ciclo certo. */
+    const hoje = brgxDataISO();
+    const futuros = lancamentos.filter(l => l.recId && l.data && l.data >= hoje);
+    const datas = [...new Set(futuros.map(l=>l.data))].sort();
     const el = document.getElementById('ciclos');
     el.innerHTML = '';
-    dias.forEach(dia=>{
-      const items = mesLanc.filter(l=> parseInt(l.data.slice(-2),10) === dia);
+    datas.forEach(data=>{
+      const items = futuros.filter(l=>l.data===data);
       if (items.length===0) return;
       const renda = items.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+l.valor,0);
       const gastos = items.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.valor,0);
       const ticket = document.createElement('div');
       ticket.className = 'ticket';
+      ticket.dataset.data = data;
       ticket.innerHTML = `
-        <div class="ticket-head"><span class="day">Dia ${dia}</span><span class="renda">${fmt(renda)}</span></div>
+        <div class="ticket-head"><span class="day">${labelCiclo(data)}</span><span class="renda">${fmt(renda)}</span></div>
         <div class="ticket-perf"></div>
         <div class="ticket-body">
           <div class="rows"></div>
@@ -402,6 +424,7 @@ body{padding-bottom:40px}
         const row = document.createElement('div');
         row.className = 'ticket-row';
         row.innerHTML = `
+          <span class="drag-handle" data-drag-id="${l.id}" title="Arrastar pra outro ciclo">⠿</span>
           <span class="prazo-dot ${l.prazo||'curto'}"></span>
           <span class="name">${l.nota ? '<span class="divida-nota"></span>' : ''}</span>
           <span class="amount saida"></span>
@@ -435,6 +458,89 @@ body{padding-bottom:40px}
       });
     });
   }
+
+  /* ---------- Arrastar um lançamento entre ciclos (mouse e touch, via Pointer Events) ---------- */
+  let dragState = null;
+
+  function iniciarDrag(handle, clientX, clientY){
+    const row = handle.closest('.ticket-row');
+    if (!row) return;
+    const rect = row.getBoundingClientRect();
+    const ghost = row.cloneNode(true);
+    ghost.className = 'ticket-row drag-ghost';
+    ghost.style.width = rect.width + 'px';
+    ghost.style.left = rect.left + 'px';
+    ghost.style.top = rect.top + 'px';
+    document.body.appendChild(ghost);
+    row.style.opacity = '.35';
+    dragState = { id: handle.dataset.dragId, row, ghost, offsetX: clientX - rect.left, offsetY: clientY - rect.top };
+  }
+
+  function ticketSobPonteiro(clientX, clientY){
+    dragState.ghost.style.display = 'none';
+    const under = document.elementFromPoint(clientX, clientY);
+    dragState.ghost.style.display = '';
+    return under ? under.closest('.ticket') : null;
+  }
+
+  function moverDrag(clientX, clientY){
+    if (!dragState) return;
+    dragState.ghost.style.left = (clientX - dragState.offsetX) + 'px';
+    dragState.ghost.style.top = (clientY - dragState.offsetY) + 'px';
+    const margem = 64;
+    if (clientY < margem) window.scrollBy(0, -14);
+    else if (clientY > window.innerHeight - margem) window.scrollBy(0, 14);
+    document.querySelectorAll('.ticket.drop-target').forEach(t=>t.classList.remove('drop-target'));
+    const ticket = ticketSobPonteiro(clientX, clientY);
+    if (ticket) ticket.classList.add('drop-target');
+  }
+
+  function finalizarDrag(clientX, clientY){
+    if (!dragState) return;
+    const ticket = ticketSobPonteiro(clientX, clientY);
+    dragState.row.style.opacity = '';
+    dragState.ghost.remove();
+    document.querySelectorAll('.ticket.drop-target').forEach(t=>t.classList.remove('drop-target'));
+    if (ticket && ticket.dataset.data){
+      const lanc = lancamentos.find(l=>l.id===dragState.id);
+      if (lanc && lanc.data !== ticket.dataset.data){
+        const ymAntigo = ymOf(lanc.data);
+        const ymNovo = ymOf(ticket.dataset.data);
+        lanc.data = ticket.dataset.data;
+        // Se o item saiu do mês de origem, marca a vaga como "removida" lá —
+        // senão o ensureMonthGenerated() recria um novo no próximo reload.
+        if (lanc.recId && ymAntigo !== ymNovo) marcarRemovido(lanc.recId, ymAntigo);
+        saveAll(); renderAll();
+      }
+    }
+    dragState = null;
+  }
+
+  function cancelarDrag(){
+    if (!dragState) return;
+    dragState.row.style.opacity = '';
+    dragState.ghost.remove();
+    document.querySelectorAll('.ticket.drop-target').forEach(t=>t.classList.remove('drop-target'));
+    dragState = null;
+  }
+
+  const ciclosEl = document.getElementById('ciclos');
+  ciclosEl.addEventListener('pointerdown', (e)=>{
+    const handle = e.target.closest('.drag-handle');
+    if (!handle) return;
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    iniciarDrag(handle, e.clientX, e.clientY);
+  });
+  ciclosEl.addEventListener('pointermove', (e)=>{
+    if (!dragState) return;
+    moverDrag(e.clientX, e.clientY);
+  });
+  ciclosEl.addEventListener('pointerup', (e)=>{
+    if (!dragState) return;
+    finalizarDrag(e.clientX, e.clientY);
+  });
+  ciclosEl.addEventListener('pointercancel', cancelarDrag);
 
   function renderAvulsos(){
     const ym = todayYM();
@@ -680,7 +786,8 @@ body{padding-bottom:40px}
     recorrencias.push({id:'r'+Date.now(), nome, valor, tipo, diaDoMes, prazo});
     saveAll();
     e.target.reset();
-    ensureMonthGenerated();
+    ensureMonthGenerated(todayYM());
+    ensureMonthGenerated(nextYM(todayYM()));
     renderAll();
   });
 
@@ -698,7 +805,8 @@ body{padding-bottom:40px}
     renderAll();
   });
 
-  ensureMonthGenerated();
+  ensureMonthGenerated(todayYM());
+  ensureMonthGenerated(nextYM(todayYM()));
   migrarAgosto2026();
   renderAll();
   tickClock();
