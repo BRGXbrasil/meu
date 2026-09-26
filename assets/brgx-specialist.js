@@ -3,7 +3,7 @@
    Sem a URL configurada abaixo, o chat mostra um erro amigável em vez de travar a página. */
 
 // TROQUE depois do deploy (ver functions/README.md, passo 5). Ex.: 'https://us-central1-SEU-PROJETO.cloudfunctions.net'
-const FUNCTIONS_BASE_URL = '';
+const FUNCTIONS_BASE_URL = window.BRGX_FUNCTIONS_BASE_URL || '';
 
 const SPECIALIST_META = {
   chico: { nome: 'Chico', mono: 'CHI' },

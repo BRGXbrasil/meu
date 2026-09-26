@@ -1,0 +1,9 @@
+name = "brgx-meu-chat"
+main = "index.js"
+compatibility_date = "2026-09-26"
+
+[vars]
+ORIGIN = "https://brgxbrasil.github.io"
+
+# Configure o segredo fora do GitHub:
+# npx wrangler secret put GEMINI_API_KEY
