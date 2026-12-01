@@ -1,4 +1,4 @@
-/* MEU / Apple-inspired evaluation theme. Every rule is opt-in and reversible. */
+/* MEU / Apple-inspired default theme. Rules are scoped to the MEU presentation attribute. */
 html[data-preview="apple"] {
   color-scheme: light;
   --bg:#f5f5f7; --s1:#f0f0f3; --s2:#fff; --s3:#eaeaec;

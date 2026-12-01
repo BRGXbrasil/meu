@@ -1,4 +1,4 @@
-const CACHE = 'brgx-core-9';
+const CACHE = 'brgx-core-10';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,8 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './assets/brgx-tokens.css',
+  './assets/brgx-apple-preview.js?v=2',
+  './assets/brgx-apple-preview.css?v=2',
   './assets/brgx-shared.js',
   './assets/brgx-specialist.js',
   './standalone/BRGX Dashboard.html',

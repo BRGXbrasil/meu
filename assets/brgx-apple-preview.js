@@ -1,7 +1,6 @@
-/* Presentation-only opt-in. Never persist a theme or touch application data. */
+/* Default MEU presentation. Never persist a theme or touch application data. */
 (function () {
   'use strict';
-  if (new URLSearchParams(window.location.search).get('preview') !== 'apple') return;
 
   var root = document.documentElement;
   var script = document.currentScript;
@@ -19,10 +18,13 @@
     : 'home';
   var stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = new URL('assets/brgx-apple-preview.css', base).href;
+  stylesheet.href = new URL('assets/brgx-apple-preview.css?v=2', base).href;
   document.head.appendChild(stylesheet);
   var themeColor = document.querySelector('meta[name="theme-color"]');
   if (themeColor) themeColor.content = '#f5f5f7';
+
+  // Keep existing preview bookmarks working; normal navigation needs no parameter.
+  if (new URLSearchParams(window.location.search).get('preview') !== 'apple') return;
 
   function updateLink(link) {
     var href = link.getAttribute('href');

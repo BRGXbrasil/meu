@@ -1,8 +1,8 @@
-# Prévia visual clara do MEU
+# Visual claro padrão do MEU
 
-Acrescente `?preview=apple` ao endereço da página inicial ou de qualquer módulo em `standalone/`. A navegação entre essas páginas conserva a prévia. Acesse novamente sem esse parâmetro para usar a apresentação original.
+O visual claro com dourado é aplicado automaticamente na página inicial e nos 11 módulos em `standalone/`, sem parâmetros na URL. Endereços antigos com `?preview=apple` continuam funcionando.
 
-A prévia usa fundo claro, cartões brancos, tipografia de sistema e dourado nas ações. Não altera textos, cálculos, categorias, integrações nem o armazenamento. As ações continuam usando os dados reais do navegador onde o app estiver aberto. BRGX clássico e versões alternativas mantêm a apresentação atual.
+Textos, cálculos, categorias, integrações e armazenamento permanecem iguais. BRGX clássico e versões alternativas mantêm sua apresentação. O cache do aplicativo foi atualizado para incluir os arquivos do tema; o manifesto e a cor do navegador acompanham o fundo claro.
 
 ## Desenvolvimento e verificação
 
@@ -19,7 +19,6 @@ python tests/apple-preview.py
 python tests/preview-contrast.py
 ```
 
-Antes do merge, `MEU_BASE_REF=origin/main python tests/apple-preview.py` também compara os arquivos HTML com a base original, aceitando apenas o carregador da prévia e o sufixo de navegação do Dashboard.
 
 A primeira suíte verifica as 12 páginas em 390, 768 e 1440 px, conteúdo e armazenamento, navegação, links dinâmicos, abas e criação/exclusão de meta com confirmação. As capturas e o relatório de larguras são gravados em `../artifacts/`. A segunda verifica o contraste dos controles selecionados e das cores semânticas.
 

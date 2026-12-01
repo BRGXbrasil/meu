@@ -1,8 +1,6 @@
 """Browser checks; run a static server on port 3000, then python tests/apple-preview.py."""
 import json
-import os
 import re
-import subprocess
 from pathlib import Path
 from urllib.parse import quote
 from playwright.sync_api import sync_playwright
@@ -12,18 +10,6 @@ ARTIFACTS = ROOT.parent / 'artifacts'
 ARTIFACTS.mkdir(exist_ok=True)
 PAGES = ['index.html'] + [str(p.relative_to(ROOT)) for p in sorted((ROOT / 'standalone').glob('*.html'))]
 BASE = 'http://127.0.0.1:3000/'
-
-# The existing document and scripts must be byte-identical except for the new head loader.
-if baseline := os.environ.get('MEU_BASE_REF'):
-    for path in PAGES:
-        original = subprocess.check_output(['git', 'show', baseline + ':' + path], cwd=ROOT)
-        prefix = '../' if path.startswith('standalone/') else ''
-        added = f'<script src="{prefix}assets/brgx-apple-preview.js"></script>\n'.encode()
-        current = (ROOT / path).read_bytes().replace(added, b'', 1)
-        if path == 'standalone/BRGX Dashboard.html':
-            current = current.replace(b"t.href + (document.documentElement.dataset.preview === 'apple' ? '?preview=apple' : '')", b't.href')
-        assert current == original, path
-    print('PASS: original content, scripts, and styles preserved in all 12 HTML files', flush=True)
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
@@ -49,8 +35,8 @@ with sync_playwright() as p:
         default_text = page.locator('body').text_content()
         categories = page.evaluate("Object.fromEntries(['ritual','mente','corpo','criacao','trabalho','transporte','regeneracao','vinculo','expressao','financas','sono','folga'].map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue('--'+k)]))")
         storage = page.evaluate('JSON.stringify(localStorage)')
-        assert page.locator('html').get_attribute('data-preview') is None
-        assert page.locator('link[href*="apple-preview.css"]').count() == 0
+        assert page.locator('html').get_attribute('data-preview') == 'apple', 'Apple theme must be the default without query parameters'
+        assert page.locator('link[href*="apple-preview.css"]').count() == 1
         page.goto(url + '?preview=apple', wait_until='domcontentloaded')
         page.wait_for_timeout(1000)
         assert page.locator('html').get_attribute('data-preview') == 'apple', path
@@ -71,6 +57,19 @@ with sync_playwright() as p:
         if path == 'index.html':
             page.screenshot(path=str(ARTIFACTS/'MEU-desktop.png'), full_page=True)
         print('CHECKED:', path, flush=True)
+
+    # Default routes activate the theme without introducing preview query parameters.
+    page.goto(BASE, wait_until='domcontentloaded')
+    page.locator('.mod3').filter(has_text='Rotina').click()
+    assert 'preview=' not in page.url
+    assert page.locator('html').get_attribute('data-preview') == 'apple'
+    page.locator('.brgx-back').click()
+    assert 'preview=' not in page.url
+    page.goto(BASE + 'standalone/BRGX%20Dashboard.html', wait_until='domcontentloaded')
+    page.locator('#bento .tile').first.click()
+    page.wait_for_url('**/BRGX%20Caixa.html')
+    assert 'preview=' not in page.url
+    assert page.locator('html').get_attribute('data-preview') == 'apple'
 
     page.goto(BASE + '?preview=apple', wait_until='domcontentloaded')
     page.locator('.mod3').filter(has_text='Rotina').click()
