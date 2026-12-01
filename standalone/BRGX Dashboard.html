@@ -104,6 +104,7 @@ body{padding-bottom:40px}
 }
 .quick a:hover{border-color:var(--gold-dim)}
 </style>
+<script src="../assets/brgx-apple-preview.js"></script>
 </head>
 <body>
 
@@ -467,7 +468,7 @@ body{padding-bottom:40px}
       d.querySelector('.app').textContent = t.app;
       d.querySelector('.val').textContent = t.val;
       d.querySelector('.sub').textContent = t.sub;
-      d.addEventListener('click', ()=> location.href = t.href);
+      d.addEventListener('click', ()=> location.href = t.href + (document.documentElement.dataset.preview === 'apple' ? '?preview=apple' : ''));
       el.appendChild(d);
     });
   }

@@ -1,0 +1,181 @@
+/* MEU / Apple-inspired evaluation theme. Every rule is opt-in and reversible. */
+html[data-preview="apple"] {
+  color-scheme: light;
+  --bg:#f5f5f7; --s1:#f0f0f3; --s2:#fff; --s3:#eaeaec;
+  --line:#e2e2e7; --line-hi:#d4d4da;
+  --ink:#1d1d1f; --ink-soft:#65656d; --ink-dim:#6e6e76;
+  --gold:#87651f; --gold-hi:#71521a; --gold-dim:#785b21;
+  --gold-soft:#f5eddc;
+  --accent:var(--gold); --accent-soft:var(--gold-soft); --accent2:#9a5112;
+  --good:#287a4d; --danger:#b93450; --warn:#9f570a;
+  --card:var(--s2); --track:var(--s3); --hero-dark:#26241f;
+  --radius-lg:24px; --radius-md:20px; --radius-sm:12px;
+  --shadow-card:0 2px 8px rgba(29,29,31,.025);
+  --shadow-pop:0 16px 50px rgba(29,29,31,.12);
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --font-serif:var(--font-sans);
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+html[data-preview="apple"] body {
+  font-family:var(--font-sans); font-size:15px; line-height:1.5;
+  background:var(--bg); color:var(--ink);
+}
+html[data-preview="apple"] body::before { display:none; }
+html[data-preview="apple"] :is(h1,h2,h3,h4,.serif,.brand,.hero-text,.pa-text,.tile-value,.mod3-badge,.ref-note,.trail-title,.trail-ring,.reading-hero .title,.wallet-hero .val,.ticket-head .day,.ticket-summary .val,.envelope .pct,.age-hero h2,.phase-card h3,.phase-mini h4,.occasion-card h4,.edu-card h4,.discovery-text,.aula-badge,.aula-info input,.plate-ring strong,.reader-stage .book-title,.spine .titulo) {
+  font-family:var(--font-sans); font-style:normal; letter-spacing:-.025em;
+}
+html[data-preview="apple"] :is(button,input,select,textarea) { font-family:var(--font-sans); }
+html[data-preview="apple"] :is(button,.mini-btn,.tab,.brgx-back,.quick a,.wardrobe-item,.cat-filters .pill,.hydration-tap) { min-height:44px; min-width:44px; }
+html[data-preview="apple"] :is(button,.mini-btn,.tab) { touch-action:manipulation; }
+html[data-preview="apple"] :is(a,button,input,select,textarea,[tabindex]):focus-visible {
+  outline:3px solid var(--gold); outline-offset:3px;
+}
+html[data-preview="apple"] :is(input,select,textarea) {
+  min-width:0; max-width:100%; font-size:16px; min-height:46px;
+  border-radius:12px; background:var(--s1); color:var(--ink); border-color:var(--line);
+}
+html[data-preview="apple"] :is(input[type="checkbox"],input[type="radio"],input[type="range"],input[type="file"]) { min-height:initial; }
+html[data-preview="apple"] :is(input[type="date"],input[type="time"]) { color-scheme:light; }
+html[data-preview="apple"] :is(.card,.tile,.group,.pa-card,.phase-card,.goal-card,.trail-card,.reading-hero,.now,.ref-card,.occasion-card,.edu-card,.plate-ring,.aula-card) {
+  border:1px solid rgba(29,29,31,.055); border-radius:20px; box-shadow:var(--shadow-card);
+}
+html[data-preview="apple"] :is(.card,.tile,.phase-card,.goal-card,.trail-card,.ref-card,.occasion-card,.edu-card) { padding:20px; }
+html[data-preview="apple"] :is(.tile-label,.pa-label,.hero-label,.group-title,.section-label,.insight-tag,.brgx-eyebrow,.rt-card-title,.now-k,.pomo-s1,.tile .app,.campo label,.sess-k,.perfil-row .pk,.perfil-blocos .pb-k) {
+  font-family:var(--font-sans); font-size:12px; font-weight:600;
+  line-height:1.4; letter-spacing:.025em; text-transform:none;
+}
+html[data-preview="apple"] :is(.row-sub,.tile .sub,.rt-card-sub,.lamp-t2,.campo .dica,.care-time,.meal-note,.phase-mini p,.occasion-card p,.edu-card p,.history-sub) { font-size:13px; line-height:1.5; }
+html[data-preview="apple"] :is(.btn-row,.trail-actions,.history-actions,.rowbtns,.sess-actions,.ref-actions) { flex-wrap:wrap; }
+html[data-preview="apple"] .mini-btn { border-radius:12px; padding:11px 16px; font-size:14px; }
+html[data-preview="apple"] .mini-btn.solid { background:var(--gold); color:#fff; border-color:var(--gold); }
+html[data-preview="apple"] .mini-btn.danger { color:var(--danger); background:var(--danger-soft); border-color:transparent; }
+html[data-preview="apple"] :is(.row,.care-row,.meal-row,.combo-row,.fact-row) { padding:16px; }
+html[data-preview="apple"] :is(.row-body,.care-body,.meal-body,.hero-copy,.combo-body,.aula-info,.pend-row,.eisen-row input) { min-width:0; }
+html[data-preview="apple"] :is(.row-title,.tile-text,.trail-title,.care-name,.meal-type,.combo-label) { font-size:15px; line-height:1.45; }
+html[data-preview="apple"] :is(.tile-value,.wallet-hero .val,.envelope .pct) { font-variant-numeric:tabular-nums; }
+html[data-preview="apple"] .bar span { background:var(--gold); }
+html[data-preview="apple"] :is(.pill,.chip) { padding:7px 11px; border-color:transparent; }
+html[data-preview="apple"] .chip span.name { font-size:12px; line-height:1.3; }
+html[data-preview="apple"] .brgx-head {
+  max-width:880px; padding:calc(28px + env(safe-area-inset-top)) 24px 24px;
+}
+html[data-preview="apple"] .brgx-back {
+  display:inline-flex; align-items:center; margin-bottom:20px;
+  font:600 14px/1.4 var(--font-sans); letter-spacing:0; text-transform:none; color:var(--gold);
+}
+html[data-preview="apple"] .brgx-head h1 { font-size:clamp(30px,5vw,42px); line-height:1.12; font-weight:700; margin-bottom:12px; }
+html[data-preview="apple"] .brgx-head p { font-family:var(--font-sans); font-size:15px; line-height:1.6; max-width:62ch; }
+html[data-preview="apple"] .brgx-head .brgx-eyebrow { font-size:12px; margin-bottom:8px; }
+html[data-preview="apple"] .brgx-shell { max-width:880px; padding:0 24px calc(72px + env(safe-area-inset-bottom)); gap:20px; }
+html[data-preview="apple"][data-preview-page="recamier"] :is(.brgx-head,.brgx-shell) { max-width:700px; }
+/* Home: familiar dashboard, with an adaptive desktop canvas. */
+html[data-preview="apple"] header.top {
+  background:rgba(245,245,247,.9); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line); padding:calc(16px + env(safe-area-inset-top)) max(24px,calc((100vw - 992px)/2)) 16px;
+}
+html[data-preview="apple"] .brand { font-size:20px; font-weight:750; letter-spacing:-.05em; }
+html[data-preview="apple"] main { max-width:1040px; padding:32px 24px 48px; }
+html[data-preview="apple"] :is(.screen,.sheet) { gap:18px; }
+html[data-preview="apple"] .greet { padding:4px 0 12px; }
+html[data-preview="apple"] .greet .eyebrow { font:500 13px/1.5 var(--font-sans); letter-spacing:0; text-transform:none; color:var(--ink-soft); margin-bottom:8px; }
+html[data-preview="apple"] .greet h1 { font:700 clamp(28px,4vw,40px)/1.12 var(--font-sans); letter-spacing:-.04em; max-width:22ch; }
+html[data-preview="apple"] :is(.hero,.wallet-hero,.age-hero,.lapidada-card) {
+  background:var(--card); color:var(--ink); border:1px solid rgba(29,29,31,.055);
+  box-shadow:var(--shadow-card); border-radius:24px; padding:26px;
+}
+html[data-preview="apple"] .hero { gap:24px; }
+html[data-preview="apple"] .hero-ring { width:100px; height:100px; }
+html[data-preview="apple"] .hero-ring strong { color:var(--ink); font-weight:650; font-size:30px; }
+html[data-preview="apple"] .hero-ring circle:first-child { stroke:var(--track); }
+html[data-preview="apple"] :is(.hero-label,.wallet-hero .lbl,.age-hero .eyebrow,.lapidada-card .eyebrow) { color:var(--ink-soft); font-size:12px; letter-spacing:.02em; text-transform:none; }
+html[data-preview="apple"] :is(.hero-text,.wallet-hero .val,.age-hero p,.lapidada-card h3) { color:var(--ink); }
+html[data-preview="apple"] .hero-text { font-size:19px; line-height:1.35; }
+html[data-preview="apple"] .pa-card { background:var(--gold-soft); border-color:transparent; padding:24px; gap:16px; }
+html[data-preview="apple"] .pa-badge { background:var(--gold); color:white; width:42px; height:42px; }
+html[data-preview="apple"] .pa-label { color:var(--gold); }
+html[data-preview="apple"] .pa-text { font-size:18px; font-weight:600; }
+html[data-preview="apple"] .tile-value { font-size:26px; font-weight:650; }
+html[data-preview="apple"] .tile-value.plain { font:500 16px/1.4 var(--font-sans); }
+html[data-preview="apple"] .tile-grid2 { gap:18px; }
+html[data-preview="apple"] .nav-modules { margin-top:10px; gap:8px; }
+html[data-preview="apple"] .mod-grid3 { gap:12px; }
+html[data-preview="apple"] .mod3 { border-color:transparent; border-radius:20px; padding:22px 8px; gap:12px; transition:background .16s,transform .16s; }
+html[data-preview="apple"] .mod3-badge { width:44px; height:44px; border-radius:14px; font-size:21px; }
+html[data-preview="apple"] .mod3-name { font-size:13px; font-weight:550; }
+html[data-preview="apple"] .tabbar {
+  left:50%; right:auto; transform:translateX(-50%); width:min(100%,600px);
+  background:rgba(255,255,255,.94); backdrop-filter:blur(20px);
+  border:1px solid rgba(29,29,31,.07); border-bottom:none; border-radius:22px 22px 0 0;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom)); box-shadow:0 -4px 24px rgba(0,0,0,.035);
+}
+html[data-preview="apple"] .tab { gap:6px; padding:8px; font-size:11px; }
+html[data-preview="apple"] .tab.active { background:var(--gold-soft); border-radius:14px; }
+/* Modules retain their own structures and existing category colors. */
+html[data-preview="apple"] :is(.day-chip.active .d,.filt-pill.active,.mood-pill.active,.detox-fase.ativa) { color:#fff; }
+html[data-preview="apple"] :is(.view-tabs,.mode-toggle) { background:var(--s3); border:none; border-radius:14px; padding:4px; gap:4px; }
+html[data-preview="apple"] :is(.view-tabs button,.mode-toggle button) { font-size:14px; border:none; border-radius:11px; }
+html[data-preview="apple"] :is(.view-tabs button.active,.mode-toggle button.active) { background:white; color:var(--gold); box-shadow:0 2px 5px rgba(0,0,0,.07); }
+html[data-preview="apple"] :is(.reading-hero,.discovery-card) { background:var(--card); box-shadow:var(--shadow-card); padding:28px; }
+html[data-preview="apple"] .reading-hero .title { font-size:24px; }
+html[data-preview="apple"] .discovery-text { font-size:21px; line-height:1.6; }
+html[data-preview="apple"] .ticket { border:1px solid var(--line); border-radius:20px; }
+html[data-preview="apple"] .ticket-head { background:var(--gold-soft); color:var(--ink); }
+html[data-preview="apple"] .envelope { border-radius:18px; margin-top:0; }
+html[data-preview="apple"] .envelope::before { display:none; }
+html[data-preview="apple"] .ticket-row { flex-wrap:wrap; }
+html[data-preview="apple"] .ticket-row .name { flex:1 1 100px; }
+html[data-preview="apple"] .now { background:var(--card); }
+html[data-preview="apple"] .now::after { display:none; }
+html[data-preview="apple"] .quick { flex-wrap:wrap; overflow:visible; }
+html[data-preview="apple"] .now-label { font-size:26px; }
+html[data-preview="apple"] .rt-card-title { margin-bottom:12px; }
+html[data-preview="apple"] :is(.lamp.verde,.lamp.vermelho) { box-shadow:none; }
+html[data-preview="apple"] :is(.check-dot,.protocol-dot,.goal-dot,.care-check) { width:28px; height:28px; position:relative; }
+html[data-preview="apple"] :is(.check-dot,.protocol-dot,.goal-dot,.care-check)::after { content:""; position:absolute; inset:-8px; }
+html[data-preview="apple"] :is(.check-row,.protocol-row,.goal-row,.care-row) { min-height:44px; gap:12px; }
+html[data-preview="apple"] :is(.lapidada-drop,.lapidada-note,.lapidada-result) { color:var(--ink); background:var(--s1); border-color:var(--line-hi); }
+html[data-preview="apple"] .lapidada-drop span { color:var(--ink-soft); }
+html[data-preview="apple"] .lapidada-note::placeholder { color:var(--ink-soft); }
+html[data-preview="apple"] .brgx-spec-bubble { background:var(--gold); color:white; box-shadow:var(--shadow-pop); }
+html[data-preview="apple"] .brgx-spec-msg.user { background:var(--gold); color:white; }
+html[data-preview="apple"] .brgx-spec-form input { width:0; }
+html[data-preview="apple"] .brgx-confirm-card { padding:26px; }
+/* Reader moods and book colors remain intact; use a bright highlight on dark stages. */
+html[data-preview="apple"] .reader-stage { --gold:#e4c16c; --gold-dim:#d3af59; }
+html[data-preview="apple"] .reader-stage :is(select,input) { color:#fff; background:rgba(255,255,255,.14); }
+html[data-preview="apple"] .reader-stage option { color:#1d1d1f; background:white; }
+html[data-preview="apple"] .spine .titulo { letter-spacing:0; }
+html[data-preview="apple"] :is(.brgx-head,.brgx-shell,main,.card,.tile,.trail-card) { overflow-wrap:anywhere; }
+@media (hover:hover) {
+  html[data-preview="apple"] :is(.mod3,.card-link):hover { background:var(--gold-soft); transform:translateY(-2px); }
+  html[data-preview="apple"] .mini-btn.solid:hover { background:var(--gold-hi); }
+}
+@media (min-width:760px) {
+  html[data-preview="apple"] .screen.active { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+  html[data-preview="apple"] .screen > :is(.greet,.tile-grid2,.nav-modules) { grid-column:1/-1; }
+  html[data-preview="apple"] .mod-grid3 { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  html[data-preview="apple"] .hero { min-height:168px; }
+  html[data-preview="apple"] .sheet .row { padding:18px 20px; }
+}
+@media (max-width:520px) {
+  html[data-preview="apple"] :is(main,.brgx-head,.brgx-shell) { padding-left:20px; padding-right:20px; }
+  html[data-preview="apple"] :is(.tile,.card,.trail-card,.plate-ring) { padding:16px; }
+  html[data-preview="apple"] .tile-grid2 { gap:12px; }
+  html[data-preview="apple"] .hero { padding:22px; gap:18px; }
+  html[data-preview="apple"] .hero-ring { width:88px; height:88px; }
+  html[data-preview="apple"] .wallet-hero { flex-direction:column; gap:18px; }
+  html[data-preview="apple"] .wallet-hero .col { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px 16px; }
+  html[data-preview="apple"] .wallet-hero .lbl { margin:0; }
+  html[data-preview="apple"] .wallet-hero .val { font-size:22px; white-space:nowrap; }
+  html[data-preview="apple"] .wallet-hero .val.small { font-size:22px; }
+  html[data-preview="apple"] .envelopes { gap:8px; }
+  html[data-preview="apple"] .envelope { padding:14px 6px; }
+  html[data-preview="apple"] .perfil-blocos { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:16px; }
+  html[data-preview="apple"] .view-tabs button { padding:9px 7px; font-size:12px; }
+  html[data-preview="apple"] .masonry { column-count:1; }
+  html[data-preview="apple"] .history-row { flex-wrap:wrap; }
+  html[data-preview="apple"] .history-date { flex-basis:160px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-preview="apple"] *,html[data-preview="apple"] *::before,html[data-preview="apple"] *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
