@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const E=require('../assets/oracle/engine.js');
+assert.deepEqual(E.cycles('2026-12-02','1989-03-30'),{year:7,month:1,day:3});
+assert.throws(()=>E.cycles('2026-02-30','1989-03-30'));
+const result=E.compare([{name:'a',text:'pausa pausa pausa'},{name:'b',text:'ação'}]);
+assert.equal(result.common.length,0);assert.equal(result.tension,true);
+assert.equal(E.compare([{name:'a',text:'pausa descanso'},{name:'b',text:'repouso'}]).common.length,1);
+const db={};const storage={getItem:k=>db[k]??null,setItem:(k,v)=>db[k]=v};
+db['oracle-readings']=JSON.stringify({'2026-12-02':{date:'2026-12-02',_modo:'leitura',title:'legado'}});
+E.save(storage,{date:'2026-12-02',_modo:'sintese',title:'nova'});
+assert.equal(E.get(storage,'2026-12-02','leitura').title,'legado');
+assert.equal(E.get(storage,'2026-12-02','sintese').title,'nova');
+assert.equal(E.entries(storage).length,2);
+assert.equal(JSON.parse(db['oracle-readings'])['2026-12-02'].title,'legado');
+console.log('PASS: ciclos pessoais, datas inválidas, comparação por fontes e preservação do histórico');
