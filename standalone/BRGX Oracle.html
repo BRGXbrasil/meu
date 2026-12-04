@@ -25,6 +25,7 @@ body{padding-bottom:40px}
 .reading-hero .tags{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
 .reading-hero .tags span{font:700 9.5px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:5px 10px;border-radius:999px;background:var(--track);color:var(--ink-soft)}
 
+.reading-foundations{margin-top:14px;color:var(--ink-soft);font-size:12px}.reading-foundations summary{cursor:pointer;margin-bottom:10px}.direction strong{display:block;margin:16px 0 6px;color:var(--accent)}
 .voice-row{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .voice-btn{background:none;border:none;color:var(--accent);font:600 12.5px/1 Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .voice-gear{background:none;border:none;color:var(--ink-soft);font-size:16px;cursor:pointer}
@@ -60,7 +61,7 @@ body{padding-bottom:40px}
   <a class="brgx-back" href="../index.html">← MEU</a>
   <p class="brgx-eyebrow">MEU.app/oraculo · pessoal</p>
   <h1>Oráculo</h1>
-  <p>Leitura integrada do seu perfil real, ou síntese completa cruzando 9 fontes simbólicas.</p>
+  <p>Uma leitura pessoal para compreender seu momento e encontrar um próximo passo.</p>
 </div>
 
 <div class="brgx-shell">
@@ -69,7 +70,7 @@ body{padding-bottom:40px}
     <button id="modeLeitura" class="active">Leitura do dia</button>
     <button id="modeSintese">Oráculo · síntese completa</button>
   </div>
-  <p class="mode-explain" id="modeExplain">Astrologia, Numerologia, Kabbalah, temas comportamentais locais, Tiferet e o Memorial BRGX, costurados numa narrativa única.</p>
+  <p class="mode-explain" id="modeExplain">Uma leitura simbólica do seu momento, conectada à sua história pessoal.</p>
 
   <div class="gen-row">
     <input type="date" id="dateInput" />
@@ -221,7 +222,7 @@ const TiferetEngine = {
   calculate(date) { const d = parseLocalDate(date); return { theme: this.themes[d.getDate() % this.themes.length] }; }
 };
 
-const MEMORIAL_BRGX_DEFAULT = {
+const MEMORIAL_PESSOAL_DEFAULT = {
   versao: 1,
   perfil: { nascimento: '30/03/1989', local: 'Rio Bonito, RJ', sol: 'Áries', ascendente: 'Touro', lua: 'Capricórnio', vidaCaminho: '33/6' },
   gatilhos: ['rejeição', 'deslealdade', 'injustiça', 'não ser prioridade', 'não ser reconhecido', 'humilhação', 'atraso', 'instabilidade financeira'],
@@ -255,8 +256,8 @@ class MemorialStore {
   static KEY = 'brgx-memorial';
   static get() {
     try { const raw = localStorage.getItem(this.KEY); if (raw) return JSON.parse(raw); } catch (e) {}
-    try { localStorage.setItem(this.KEY, JSON.stringify(MEMORIAL_BRGX_DEFAULT)); } catch (e) {}
-    return MEMORIAL_BRGX_DEFAULT;
+    try { localStorage.setItem(this.KEY, JSON.stringify(MEMORIAL_PESSOAL_DEFAULT)); } catch (e) {}
+    return MEMORIAL_PESSOAL_DEFAULT;
   }
 }
 
@@ -303,23 +304,19 @@ function generateIntegratedReading(date, memorial) {
     ? 'Hoje o Sol rege diretamente — Tiferet está ativa, e o trânsito solar está em ' + astro.signo.nome + '.'
     : 'Quem rege hoje é ' + kab.planetaRegente + ' (' + kab.activeSefira + ' — ' + kabSefiraMeaning + '), enquanto o Sol trânsita por ' + astro.signo.nome + '; Tiferet, seu centro, recebe essa energia por refração.';
 
-  const paragrafo1 =
-    fraseRegencia + ' O Memorial histórico registra Sol natal em ' + perfil.sol + ' (' + (signoNatal ? signoNatal.elemento : '') + ') — ' + relacaoElementar + '. ' +
-    'A Lua está em ' + astro.lua.nome.toLowerCase() + ', com cerca de ' + astro.lua.iluminacaoPct + '% de iluminação, e seu Ascendente em ' + perfil.ascendente + ' é um dado do Memorial histórico, separado do perfil natal calculado abaixo.';
-
-  const paragrafo2 =
-    'O número do dia é ' + num.total + ': ' + numMeaning + '. Seu Caminho de Vida é ' + perfil.vidaCaminho + ' no Memorial histórico. Os dados natais opcionais são apresentados separadamente. ' +
-    'A parte sugerida como hipótese editorial para reflexão é ' + parte.nome + (parte.fala ? (', que costuma dizer "' + parte.fala + '"') : '') + ': a virtude dela é ' + parte.virtude + ', e o risco, se ela assumir sozinha, é ' + (parte.risco || 'perder o equilíbrio com as outras partes') + '.';
-
-  const paragrafo3 =
-    padrao + ' Uma hipótese para observar é ' + patt.behavior + ', puxado por ' + sabotador + ', com ' + sombra + ' logo atrás. ' +
-    'Se ' + gatilho + ' aparecer hoje, ' + regulador + ' é o que te traz de volta ao centro. O convite é ' + tif.theme + ' — e a regra que vale lembrar: "' + m.novaRegraInterna + '"';
+  const direcoes = {1:'Dê o primeiro passo sem esperar condições perfeitas.',2:'Escute antes de decidir e procure equilíbrio nas relações.',3:'Expresse suas ideias e abra espaço para criar.',4:'Organize suas prioridades e construa com consistência.',5:'Experimente uma alternativa ao caminho habitual.',6:'Cuide dos vínculos sem assumir tudo sozinho.',7:'Reserve espaço para refletir antes de agir.',8:'Transforme sua capacidade de realização em resultados concretos, sem tentar controlar tudo.',9:'Conclua o que precisa terminar e abra espaço para o novo.',11:'Observe suas impressões sem confundi-las com certezas.',22:'Escolha uma ideia e transforme-a em um plano possível.',33:'Ajude sem esquecer suas próprias necessidades.'};
+  const lua = /minguante/i.test(astro.lua.nome) ? 'Deixe para trás o que já não ajuda.' : /crescente/i.test(astro.lua.nome) ? 'Dê continuidade ao que está começando.' : /nova/i.test(astro.lua.nome) ? 'Abra espaço para um novo começo.' : 'Observe o que ficou mais evidente antes de decidir.';
+  const regencias = {'Vênus':'Valorize os vínculos, a criatividade e o que realmente importa para você.','Sol':'Priorize aquilo que faz sentido para você.','Lua':'Dê atenção ao que sente.','Marte':'Aja com firmeza sem reagir por impulso.','Mercúrio':'Converse com clareza antes de tirar conclusões.','Júpiter':'Considere novas possibilidades sem perder o senso de medida.','Saturno':'Respeite seus limites e organize o essencial.'};
+  const paragrafo1 = patt.pattern.split(': ').pop().replace(/^./, c=>c.toUpperCase()) + '. ' + (direcoes[num.total] || 'Procure equilíbrio nas suas escolhas.') + ' ' + lua + ' ' + (regencias[kab.planetaRegente]||'');
+  const paragrafo2 = 'Para você, vale observar se a força de ' + parte.virtude + ' está ajudando ou se existe o risco de ' + (parte.risco || 'perder o equilíbrio') + '. ' + padrao;
+  const paragrafo3 = 'Se perceber sinais de ' + gatilho + ', procure algo que ajude a recuperar o equilíbrio, como ' + regulador + '. Hoje, experimente ' + tif.theme + '.';
+  const fundamentos = [fraseRegencia, 'Sol natal registrado: '+perfil.sol+'. '+relacaoElementar+'. Ascendente registrado: '+perfil.ascendente+'. Lua: '+astro.lua.nome+' ('+astro.lua.iluminacaoPct+'% de iluminação estimada).', 'Número do dia: '+num.total+' — '+numMeaning+'. Caminho de vida registrado: '+perfil.vidaCaminho+'.', 'Temas para reflexão: '+patt.behavior+'; '+sabotador+'; '+sombra+'.', 'Parte interna: '+parte.nome+(parte.fala?' — '+parte.fala:'')+'.', m.novaRegraInterna, 'Leitura simbólica; não é previsão nem diagnóstico.'];
 
   return {
     subtitle: dayOfWeek.toUpperCase() + ' · NÚMERO ' + num.total + ' · ' + astro.lua.nome,
     title: EMOTIONAL_TITLES[idx],
-    paragrafos: [paragrafo1, paragrafo2, paragrafo3],
-    canais: ['Astrologia', 'Numerologia', 'Kabbalah', 'Temas comportamentais locais', 'Tiferet', 'Memorial BRGX'],
+    paragrafos: [paragrafo1, paragrafo2, paragrafo3], fundamentos, direcionamento: m.novaRegraInterna,
+    canais: ['Astrologia', 'Numerologia', 'Kabbalah', 'Temas comportamentais locais', 'Tiferet', 'Memorial pessoal'],
   };
 }
 
@@ -547,9 +544,9 @@ function showCycles(){
  try{
  const birth=natal.birth||MemorialStore.get().perfil.nascimento.split('/').reverse().join('-');
  const c=MeuOracle.cycles(document.getElementById('dateInput').value||todayStr(),birth);
- out.textContent='Ciclos pessoais · ano '+c.year+' · mês '+c.month+' · dia '+c.day+'. Numerologia simbólica, não trânsitos astrológicos.';
+ const sentidos={1:'Começar',2:'Cooperar',3:'Expressar',4:'Construir',5:'Experimentar',6:'Cuidar',7:'Compreender',8:'Realizar',9:'Concluir',11:'Intuir',22:'Construir',33:'Acolher'};out.textContent='Seus ciclos pessoais · Ano '+c.year+' — '+(sentidos[c.year]||'Refletir')+' · Mês '+c.month+' — '+(sentidos[c.month]||'Refletir')+' · Dia '+c.day+' — '+(sentidos[c.day]||'Refletir');
  const chart=validateNatal(natal);
- if(chart){const text=document.createElement('p');text.textContent=chart.astrology.message+' '+chart.human_design.message;out.append(text);const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Método e dados calculados';pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';pre.textContent=JSON.stringify(chart,null,2);details.append(summary,pre);out.append(details);}
+ if(chart){const text=document.createElement('p');text.textContent=chart.astrology.message+' '+chart.human_design.message;const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Método e dados calculados';pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';pre.textContent=JSON.stringify(chart,null,2);details.append(summary,text,pre);out.append(details);}
  }catch(err){out.textContent='Perfil natal: '+err.message;}
 }
 document.getElementById('dateInput').addEventListener('change',()=>{showCycles();loadForDate(document.getElementById('dateInput').value);});
@@ -568,7 +565,7 @@ function setModo(m){
   document.getElementById('modeLeitura').classList.toggle('active', m==='leitura');
   document.getElementById('modeSintese').classList.toggle('active', m==='sintese');
   document.getElementById('modeExplain').textContent = m==='leitura'
-    ? 'Astrologia, Numerologia, Kabbalah, temas comportamentais locais, Tiferet e o Memorial BRGX, costurados numa narrativa única.'
+    ? 'Uma leitura simbólica do seu momento, conectada à sua história pessoal.'
     : 'Cruza astrologia, numerologia, Kabbalah, temas comportamentais locais, Tiferet, Tarot, Jung, Estoicismo e I Ching, identificando temas compartilhados e tensões por regras editoriais.';
   loadForDate(document.getElementById('dateInput').value);
 }
@@ -586,7 +583,7 @@ function renderReading(data){
       <p class="subtitle"></p>
       <p class="title"></p>
       <div class="pars"></div>
-      <div class="tags"></div>
+      <div class="direction"></div><details class="reading-foundations"><summary>Fundamentos da leitura</summary><div class="foundation-text"></div><div class="tags"></div></details>
       <div class="voice-row">
         <button class="voice-btn" id="ouvirBtn">🔊 Ouvir leitura</button>
         <button class="voice-gear" id="vozGear" title="Escolher voz">⚙</button>
@@ -601,6 +598,9 @@ function renderReading(data){
   box.querySelector('.title').textContent = data.title;
   const pars = box.querySelector('.pars');
   (data.paragrafos||[]).forEach(p=>{ const el=document.createElement('p'); el.className='par'; el.textContent=p; pars.appendChild(el); });
+  const direction=box.querySelector('.direction');
+  if(data.direcionamento){const h=document.createElement('strong');h.textContent='Direcionamento de hoje';const p=document.createElement('p');p.className='par';p.textContent=data.direcionamento;direction.append(h,p);}
+  (data.fundamentos||[]).forEach(t=>{const p=document.createElement('p');p.className='par';p.textContent=t;box.querySelector('.foundation-text').append(p);});
   const tags = box.querySelector('.tags');
   (data.canais||[]).forEach(c=>{ const s=document.createElement('span'); s.textContent=c; tags.appendChild(s); });
 
@@ -646,7 +646,7 @@ document.getElementById('genBtn').addEventListener('click', async ()=>{
   showCycles();
   const r = requestedMode === 'leitura' ? generateIntegratedReading(date, MemorialStore.get()) : sintetizarOraculo(date);
   const birth=natal.birth||MemorialStore.get().perfil.nascimento.split('/').reverse().join('-');
-  try{const c=MeuOracle.cycles(date,birth);r.paragrafos.unshift('Ciclos pessoais: ano '+c.year+', mês '+c.month+', dia '+c.day+'. Interpretação numerológica simbólica.');const chart=validateNatal(natal);if(chart)r.paragrafos.unshift(chart.astrology.message+' '+chart.human_design.message);}catch(e){r.paragrafos.unshift('Dados natais indisponíveis: '+e.message);}
+  try{const c=MeuOracle.cycles(date,birth);const target=requestedMode==='leitura'?r.fundamentos:r.paragrafos;target.unshift('Ciclos pessoais: ano '+c.year+', mês '+c.month+', dia '+c.day+'. Interpretação numerológica simbólica.');const chart=validateNatal(natal);if(chart)target.unshift(chart.astrology.message+' '+chart.human_design.message);}catch(e){(r.fundamentos||r.paragrafos).unshift('Dados natais indisponíveis: '+e.message);}
   if(requestedMode==='sintese'){
    r.paragrafos=r.paragrafos.filter(p=>p.startsWith('Ciclos pessoais:')||p.startsWith('Sol em '));
    r.canais=['Numerologia pessoal','Tarot','I Ching','Runas','Lenormand'];
@@ -664,7 +664,7 @@ document.getElementById('genBtn').addEventListener('click', async ()=>{
   }
   if(request!==generation||modo!==requestedMode||(document.getElementById('dateInput').value||todayStr())!==date)return;
   const existing=OracleStorage.get(date,requestedMode);
-  const data = { note:existing?.note||'', date, _modo: requestedMode, dayOfWeek: getDayOfWeek(date), subtitle: r.subtitle, title: r.title, paragrafos: r.paragrafos, canais: r.canais, reflected: false };
+  const data = { note:existing?.note||'', date, _modo: requestedMode, dayOfWeek: getDayOfWeek(date), subtitle: r.subtitle, title: r.title, paragrafos: r.paragrafos, fundamentos:r.fundamentos||[], direcionamento:r.direcionamento||'', canais: r.canais, reflected: false };
   OracleStorage.save(date, data);
   renderReading(data);
   renderHistory();
