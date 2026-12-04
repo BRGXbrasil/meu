@@ -1,4 +1,4 @@
-const CACHE = 'brgx-core-10';
+const CACHE = 'brgx-core-11';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,10 @@ const ASSETS = [
   './assets/brgx-apple-preview.js?v=2',
   './assets/brgx-apple-preview.css?v=2',
   './assets/brgx-shared.js',
+  './assets/oracle/astronomy.browser.min.js',
+  './assets/oracle/astrohd.js',
+  './assets/oracle/chalita.js',
+  './assets/oracle/engine.js',
   './assets/brgx-specialist.js',
   './standalone/BRGX Dashboard.html',
   './standalone/BRGX Rotina.html',

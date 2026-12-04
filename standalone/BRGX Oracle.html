@@ -69,14 +69,31 @@ body{padding-bottom:40px}
     <button id="modeLeitura" class="active">Leitura do dia</button>
     <button id="modeSintese">Oráculo · síntese completa</button>
   </div>
-  <p class="mode-explain" id="modeExplain">Astrologia, Numerologia, Kabbalah, The Pattern, Tiferet e o Memorial BRGX, costurados numa narrativa única.</p>
+  <p class="mode-explain" id="modeExplain">Astrologia, Numerologia, Kabbalah, temas comportamentais locais, Tiferet e o Memorial BRGX, costurados numa narrativa única.</p>
 
   <div class="gen-row">
     <input type="date" id="dateInput" />
-    <button class="mini-btn solid" id="genBtn">Gerar</button>
+    <button class="mini-btn solid" id="genBtn">Ler meu momento</button>
   </div>
 
-  <div id="readingBox"></div>
+  <details class="card"><summary>Perfil natal e ciclos pessoais</summary>
+<p>Dados opcionais, salvos apenas neste navegador. Hora e fuso histórico são necessários para astrologia e Human Design.</p>
+<form id="oracleProfile" class="add-form" style="display:grid;gap:10px">
+<label>Nome completo (opcional, para numerologia nominal) <input id="oracleName" type="text" maxlength="160"></label>
+<label>Nascimento <input id="oracleBirth" type="date" required></label>
+<label>Hora <input id="oracleTime" type="time"></label>
+<label>Fuso UTC histórico <input id="oracleOffset" type="number" min="-12" max="14" step="0.25"></label>
+<label>Latitude <input id="oracleLat" type="number" min="-90" max="90" step="any"></label>
+<label>Longitude <input id="oracleLon" type="number" min="-180" max="180" step="any"></label>
+<button class="mini-btn" type="submit">Salvar perfil natal</button><p id="oracleProfileStatus" role="status"></p></form></details>
+<div id="oracleCycles" class="card"></div>
+<div id="readingBox"></div>
+<div class="card"><p class="section-label">Da reflexão à prática</p>
+<label for="oracleNote">O que fez sentido, o que não correspondeu e qual será seu próximo passo?</label>
+<textarea id="oracleNote" style="width:100%;margin:12px 0" rows="4"></textarea>
+<button class="mini-btn" id="oracleSaveNote">Salvar reflexão desta leitura</button><p id="oracleNoteStatus" role="status"></p>
+<label style="display:block;margin-top:12px"><input type="checkbox" id="oracleConsent"> Permitir enviar a leitura e o Memorial ao conversar com Chalita (serviço externo).</label>
+<p>Use a bolinha CHL para aprofundar. Sem backend configurado, a conversa fica indisponível; suas leituras e reflexões locais continuam funcionando.</p></div>
 
   <div class="card">
     <p class="section-label" style="margin-bottom:10px">Seu perfil</p>
@@ -91,6 +108,10 @@ body{padding-bottom:40px}
 </div>
 
 <script src="../assets/brgx-shared.js"></script>
+<script src="../assets/oracle/astronomy.browser.min.js"></script>
+<script src="../assets/oracle/astrohd.js"></script>
+<script src="../assets/oracle/engine.js"></script>
+<script src="../assets/oracle/chalita.js"></script>
 <script>
 (function(){
 
@@ -100,12 +121,11 @@ function parseLocalDate(dateStr) { const [y, m, d] = dateStr.split('-').map(Numb
 function getDayOfWeek(date) { const days = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado']; return days[parseLocalDate(date).getDay()]; }
 
 class OracleStorage {
-  static key = 'oracle-readings';
-  static getAll() { try { return JSON.parse(localStorage.getItem(this.key) || '{}'); } catch { return {}; } }
-  static save(date, data) { const r = this.getAll(); r[date] = { ...data, timestamp: new Date().toISOString() }; localStorage.setItem(this.key, JSON.stringify(r)); }
-  static get(date) { return this.getAll()[date] || null; }
-  static remove(date) { const r = this.getAll(); delete r[date]; localStorage.setItem(this.key, JSON.stringify(r)); }
-  static history() { return Object.keys(this.getAll()).sort().reverse(); }
+  static get(date, mode=modo) { return MeuOracle.get(localStorage,date,mode); }
+  static save(date,data) { MeuOracle.save(localStorage,data); }
+  static history() { return MeuOracle.entries(localStorage).map(([id])=>id); }
+  static entry(id) { return MeuOracle.entries(localStorage).find(([key])=>key===id)?.[1]; }
+  static remove(id) { const entry=this.entry(id);if(entry)MeuOracle.save(localStorage,{...entry,deleted:true}); }
 }
 
 const AstrologyEngine = {
@@ -187,7 +207,7 @@ const KabbalaEngine = {
   }
 };
 
-const ThePatternEngine = {
+const BehaviorThemesEngine = {
   patterns: ['contração ritmada: o dia convida a um repouso controlado', 'expansão suave: há espaço emergindo para novas possibilidades', 'estabilidade aparente com tremores internos: o que parece fixo se move sutilmente', 'sincronicidade em cadeia: coincidências carregam mensagem', 'inversão de expectativas: o oposto do óbvio se revela verdadeiro', 'acumulação silenciosa: pequenos movimentos preparam mudança grande', 'clareza seguida de nebulosidade: compreensão e dúvida se alternam', 'compressão do espaço: múltiplas camadas reveladas em instante', 'liberação controlada: energias presas encontram saída', 'retorno ao começo: ciclo se fecha e reinicia em nível novo'],
   microBehaviors: ['você começa antes de estar pronto', 'você demora para começar mesmo quando está pronto', 'você escolhe o caminho conhecível sobre o mais direto', 'você coloca eficiência antes de alinhamento', 'você confunde movimento com progresso', 'você confunde pausa com derrota', 'você reconhece seu reflexo em outros e reage', 'você nota detalhes que outros deixam passar', 'você sente antes de entender', 'você entende antes de sentir'],
   calculate(date) {
@@ -259,7 +279,7 @@ function generateIntegratedReading(date, memorial) {
   const astro = AstrologyEngine.calculate(date);
   const kab = KabbalaEngine.calculate(date);
   const kabSefiraMeaning = KabbalaEngine.sefirot[kab.activeSefira];
-  const patt = ThePatternEngine.calculate(date);
+  const patt = BehaviorThemesEngine.calculate(date);
   const tif = TiferetEngine.calculate(date);
   const dayOfWeek = getDayOfWeek(date);
   const d = parseLocalDate(date);
@@ -285,22 +305,22 @@ function generateIntegratedReading(date, memorial) {
     : 'Quem rege hoje é ' + kab.planetaRegente + ' (' + kab.activeSefira + ' — ' + kabSefiraMeaning + '), enquanto o Sol trânsita por ' + astro.signo.nome + '; Tiferet, seu centro, recebe essa energia por refração.';
 
   const paragrafo1 =
-    fraseRegencia + ' Seu Sol natal está em ' + perfil.sol + ' (' + (signoNatal ? signoNatal.elemento : '') + ') — ' + relacaoElementar + '. ' +
-    'A Lua está em ' + astro.lua.nome.toLowerCase() + ', com cerca de ' + astro.lua.iluminacaoPct + '% de iluminação, e seu Ascendente em ' + perfil.ascendente + ' costuma ser a primeira reação que os outros veem em você hoje.';
+    fraseRegencia + ' O Memorial histórico registra Sol natal em ' + perfil.sol + ' (' + (signoNatal ? signoNatal.elemento : '') + ') — ' + relacaoElementar + '. ' +
+    'A Lua está em ' + astro.lua.nome.toLowerCase() + ', com cerca de ' + astro.lua.iluminacaoPct + '% de iluminação, e seu Ascendente em ' + perfil.ascendente + ' é um dado do Memorial histórico, separado do perfil natal calculado abaixo.';
 
   const paragrafo2 =
-    'O número do dia é ' + num.total + ': ' + numMeaning + '. Seu Caminho de Vida é ' + perfil.vidaCaminho + ' — a leitura de hoje conversa com essa base, não a substitui. ' +
-    'A parte sua mais ativa agora é ' + parte.nome + (parte.fala ? (', que costuma dizer "' + parte.fala + '"') : '') + ': a virtude dela é ' + parte.virtude + ', e o risco, se ela assumir sozinha, é ' + (parte.risco || 'perder o equilíbrio com as outras partes') + '.';
+    'O número do dia é ' + num.total + ': ' + numMeaning + '. Seu Caminho de Vida é ' + perfil.vidaCaminho + ' no Memorial histórico. Os dados natais opcionais são apresentados separadamente. ' +
+    'A parte sugerida como hipótese editorial para reflexão é ' + parte.nome + (parte.fala ? (', que costuma dizer "' + parte.fala + '"') : '') + ': a virtude dela é ' + parte.virtude + ', e o risco, se ela assumir sozinha, é ' + (parte.risco || 'perder o equilíbrio com as outras partes') + '.';
 
   const paragrafo3 =
-    padrao + ' Na prática, isso aparece como ' + patt.behavior + ', puxado por ' + sabotador + ', com ' + sombra + ' logo atrás. ' +
+    padrao + ' Uma hipótese para observar é ' + patt.behavior + ', puxado por ' + sabotador + ', com ' + sombra + ' logo atrás. ' +
     'Se ' + gatilho + ' aparecer hoje, ' + regulador + ' é o que te traz de volta ao centro. O convite é ' + tif.theme + ' — e a regra que vale lembrar: "' + m.novaRegraInterna + '"';
 
   return {
     subtitle: dayOfWeek.toUpperCase() + ' · NÚMERO ' + num.total + ' · ' + astro.lua.nome,
     title: EMOTIONAL_TITLES[idx],
     paragrafos: [paragrafo1, paragrafo2, paragrafo3],
-    canais: ['Astrologia', 'Numerologia', 'Kabbalah', 'The Pattern', 'Tiferet', 'Memorial BRGX'],
+    canais: ['Astrologia', 'Numerologia', 'Kabbalah', 'Temas comportamentais locais', 'Tiferet', 'Memorial BRGX'],
   };
 }
 
@@ -385,7 +405,7 @@ function sintetizarOraculo(date) {
   const astro = AstrologyEngine.calculate(date);
   const num = NumerologyEngine.calculate(date);
   const kab = KabbalaEngine.calculate(date);
-  const patt = ThePatternEngine.calculate(date);
+  const patt = BehaviorThemesEngine.calculate(date);
   const tif = TiferetEngine.calculate(date);
   const tarot = TarotEngine.calculate(date);
   const jung = JungEngine.calculate(date);
@@ -399,7 +419,7 @@ function sintetizarOraculo(date) {
     { nome: 'Astrologia', tema: `Sol em ${astro.signo.nome}, ${astro.lua.nome}` },
     { nome: 'Numerologia', tema: numMeaning },
     { nome: 'Kabbalah', tema: kabSefiraMeaning },
-    { nome: 'The Pattern', tema: patt.pattern },
+    { nome: 'Temas comportamentais locais', tema: patt.pattern },
     { nome: 'Tiferet', tema: tif.theme },
     { nome: 'Tarot', tema: tarot.tema },
     { nome: 'Jung', tema: jung.foco },
@@ -407,7 +427,8 @@ function sintetizarOraculo(date) {
     { nome: 'I Ching', tema: `Hexagrama ${iching.superior.simbolo}${iching.inferior.simbolo}: ${iching.leitura}` },
   ];
 
-  const convergencias = classificarConvergencia(fontes.map((f) => f.tema));
+  const comparison = MeuOracle.compare(fontes.map(f=>({name:f.nome,text:f.tema})));
+  const convergencias = comparison.common;
   const nivelConvergencia = convergencias.length >= 2 ? 'alta' : convergencias.length === 1 ? 'moderada' : 'baixa';
 
   const aberturaConvergencia = nivelConvergencia === 'alta'
@@ -418,9 +439,11 @@ function sintetizarOraculo(date) {
 
   return {
     subtitle: `SÍNTESE ORÁCULO · ${getDayOfWeek(date).toUpperCase()}`,
-    title: `Convergência ${nivelConvergencia}`,
+    title: 'Perspectivas do dia',
     paragrafos: [
-      aberturaConvergencia,
+      comparison.method,
+      convergencias.length ? 'Temas compartilhados: '+convergencias.map(x=>x.theme+' ('+x.sources.join(', ')+')').join('; ')+'.' : 'As regras não identificaram temas compartilhados entre fontes distintas.',
+      comparison.tension ? 'Há uma tensão entre pausa e ação. Considere o contexto antes de escolher um próximo passo.' : 'Ausência de tensão detectada não significa concordância entre todas as perspectivas.',
       `O arquétipo de ${jung.nome} está ativo — ${jung.foco}. Isso conversa com o tema de ${tarot.nome}: ${tarot.tema}.`,
       `Do ponto de vista simbólico, ${kabSefiraMeaning} sustenta o convite de ${tif.theme}. O padrão comportamental do dia (${patt.pattern}) reforça essa direção.`,
       `O I Ching traz ${iching.superior.simbolo} sobre ${iching.inferior.simbolo}: ${iching.leitura}.`,
@@ -503,18 +526,51 @@ function ouvirTexto(texto, onDone){
 /* ===== UI vanilla — layout noturno do redesign, dados/lógica reais acima ===== */
 
 let modo = 'leitura';
+let generation=0;
 let currentReading = null;
+let natal = brgxStorageGet('brgx-oracle-natal',{});
+for(const [field,key] of [['oracleName','name'],['oracleBirth','birth'],['oracleTime','time'],['oracleOffset','offset'],['oracleLat','lat'],['oracleLon','lon']]) document.getElementById(field).value=natal[key]??'';
+function validateNatal(p){
+  p={birth:"",time:"",offset:"",lat:"",lon:"",...p};
+  if(p.birth){MeuOracle.date(p.birth);if(p.birth>todayStr())throw Error('Nascimento no futuro');}
+  if(Boolean(p.time)!==(p.offset!==''))throw Error('Informe hora e fuso juntos');
+  if(p.time&&(!/^\d{2}:\d{2}$/.test(p.time)||+p.offset < -12||+p.offset>14))throw Error('Hora ou fuso inválido');
+  if(p.time){const t=new Date(p.birth+'T'+p.time+':00Z');return MestreAstroHD.compute(new Date(t.getTime()-Number(p.offset)*3600000),{latitude:p.lat,longitude:p.lon});}
+  if(p.lat!==''||p.lon!=='')MestreAstroHD.coords({latitude:p.lat,longitude:p.lon});
+  return null;
+}
+document.getElementById('oracleProfile').addEventListener('submit',e=>{
+ e.preventDefault();const p={};for(const [field,key] of [['oracleName','name'],['oracleBirth','birth'],['oracleTime','time'],['oracleOffset','offset'],['oracleLat','lat'],['oracleLon','lon']])p[key]=document.getElementById(field).value;
+ try{validateNatal(p);localStorage.setItem('brgx-oracle-natal',JSON.stringify(p));natal=p;showCycles();document.getElementById('oracleProfileStatus').textContent='Perfil salvo. Gere uma nova leitura para usar esses dados.';}catch(err){document.getElementById('oracleProfileStatus').textContent=err.message;}
+});
+function showCycles(){
+ const out=document.getElementById('oracleCycles');out.replaceChildren();
+ try{
+ const birth=natal.birth||MemorialStore.get().perfil.nascimento.split('/').reverse().join('-');
+ const c=MeuOracle.cycles(document.getElementById('dateInput').value||todayStr(),birth);
+ out.textContent='Ciclos pessoais · ano '+c.year+' · mês '+c.month+' · dia '+c.day+'. Numerologia simbólica, não trânsitos astrológicos.';
+ const chart=validateNatal(natal);
+ if(chart){const text=document.createElement('p');text.textContent=chart.astrology.message+' '+chart.human_design.message;out.append(text);const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Método e dados calculados';pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';pre.textContent=JSON.stringify(chart,null,2);details.append(summary,pre);out.append(details);}
+ }catch(err){out.textContent='Perfil natal: '+err.message;}
+}
+document.getElementById('dateInput').addEventListener('change',()=>{showCycles();loadForDate(document.getElementById('dateInput').value);});
+document.getElementById('oracleSaveNote').addEventListener('click',()=>{
+ if(!currentReading){document.getElementById('oracleNoteStatus').textContent='Gere uma leitura primeiro.';return;}
+ currentReading.note=document.getElementById('oracleNote').value;OracleStorage.save(currentReading.date,currentReading);document.getElementById('oracleNoteStatus').textContent='Reflexão salva neste navegador.';
+});
+window.BRGX_ORACLE_CONTEXT=()=>document.getElementById('oracleConsent').checked?{reading:currentReading,memorial:MemorialStore.get()}:null;
 
 function todayStr(){ return new Date().toISOString().slice(0,10); }
 document.getElementById('dateInput').value = todayStr();
 
 function setModo(m){
+  generation++;
   modo = m;
   document.getElementById('modeLeitura').classList.toggle('active', m==='leitura');
   document.getElementById('modeSintese').classList.toggle('active', m==='sintese');
   document.getElementById('modeExplain').textContent = m==='leitura'
-    ? 'Astrologia, Numerologia, Kabbalah, The Pattern, Tiferet e o Memorial BRGX, costurados numa narrativa única.'
-    : 'Cruza astrologia, numerologia, Kabbalah, The Pattern, Tiferet, Tarot, Jung, Estoicismo e I Ching, ponderando convergências.';
+    ? 'Astrologia, Numerologia, Kabbalah, temas comportamentais locais, Tiferet e o Memorial BRGX, costurados numa narrativa única.'
+    : 'Cruza astrologia, numerologia, Kabbalah, temas comportamentais locais, Tiferet, Tarot, Jung, Estoicismo e I Ching, identificando temas compartilhados e tensões por regras editoriais.';
   loadForDate(document.getElementById('dateInput').value);
 }
 document.getElementById('modeLeitura').addEventListener('click', ()=>setModo('leitura'));
@@ -523,6 +579,8 @@ document.getElementById('modeSintese').addEventListener('click', ()=>setModo('si
 function renderReading(data){
   currentReading = data;
   const box = document.getElementById('readingBox');
+  document.getElementById('oracleNote').value=data?.note||'';
+  document.getElementById('oracleNoteStatus').textContent='';
   if (!data){ box.innerHTML = ''; return; }
   box.innerHTML = `
     <div class="reading-hero">
@@ -582,10 +640,32 @@ function loadForDate(date){
   renderReading(null);
 }
 
-document.getElementById('genBtn').addEventListener('click', ()=>{
+document.getElementById('genBtn').addEventListener('click', async ()=>{
+  const requestedMode=modo, request=++generation;
   const date = document.getElementById('dateInput').value || todayStr();
-  const r = modo === 'leitura' ? generateIntegratedReading(date, MemorialStore.get()) : sintetizarOraculo(date);
-  const data = { date, _modo: modo, dayOfWeek: getDayOfWeek(date), subtitle: r.subtitle, title: r.title, paragrafos: r.paragrafos, canais: r.canais, reflected: false };
+  try{MeuOracle.date(date);}catch(e){document.getElementById('oracleNoteStatus').textContent=e.message;return;}
+  showCycles();
+  const r = requestedMode === 'leitura' ? generateIntegratedReading(date, MemorialStore.get()) : sintetizarOraculo(date);
+  const birth=natal.birth||MemorialStore.get().perfil.nascimento.split('/').reverse().join('-');
+  try{const c=MeuOracle.cycles(date,birth);r.paragrafos.unshift('Ciclos pessoais: ano '+c.year+', mês '+c.month+', dia '+c.day+'. Interpretação numerológica simbólica.');const chart=validateNatal(natal);if(chart)r.paragrafos.unshift(chart.astrology.message+' '+chart.human_design.message);}catch(e){r.paragrafos.unshift('Dados natais indisponíveis: '+e.message);}
+  if(requestedMode==='sintese'){
+   r.paragrafos=r.paragrafos.filter(p=>p.startsWith('Ciclos pessoais:')||p.startsWith('Sol em '));
+   r.canais=['Numerologia pessoal','Tarot','I Ching','Runas','Lenormand'];
+   if(natal.time)r.canais.push('Astrologia natal','Human Design');
+   try{
+    const x=await MestreConsult.consult({name:natal.name||'MEU',birth_date:birth,birth_time:natal.time||'',utc_offset:natal.offset??'',latitude:natal.lat??'',longitude:natal.lon??'',birth_place:'',event_date:date,question:'',domain:'autoconhecimento',oracle_seed:date+':meu-oracle-v2'});
+    r.paragrafos.push('Tarot: '+x.oracles.tarot.map(c=>c.name+(c.reversed?' (invertida)':'')+' — '+MestreConsult.tarotTheme(c)).join('; ')+'.');
+    r.paragrafos.push('I Ching: hexagrama '+x.oracles.iching.hexagram+', linha móvel '+x.oracles.iching.changing_line+'. Runa: '+x.oracles.rune.name+'. Lenormand: '+x.oracles.baralho.cards.map(c=>c.name+' — '+c.meaning).join('; ')+'. Sorteio reproduzível por data; não é previsão.');
+    if(natal.name)r.paragrafos.push('Numerologia nominal: expressão '+x.numerology.expression+', alma '+x.numerology.soul+', personalidade '+x.numerology.personality+'.');
+    const comparison=MeuOracle.compare([...x.oracles.tarot.map(c=>({name:'Tarot',text:MestreConsult.tarotTheme(c)})),...x.oracles.baralho.cards.map(c=>({name:'Lenormand',text:c.meaning}))]);
+    r.paragrafos.unshift(comparison.method,comparison.common.length?'Temas compartilhados: '+comparison.common.map(t=>t.theme+' ('+t.sources.join(', ')+')').join('; '):'Não foram identificados temas compartilhados entre as fontes comparadas.');
+    if(comparison.tension)r.paragrafos.push('Pausa e ação aparecem como perspectivas em tensão. Observe qual delas corresponde ao seu contexto.');
+    r.canais.push('Chalita · tiragem reproduzível');
+   }catch(err){document.getElementById('oracleNoteStatus').textContent='Não foi possível gerar: '+err.message;return;}
+  }
+  if(request!==generation||modo!==requestedMode||(document.getElementById('dateInput').value||todayStr())!==date)return;
+  const existing=OracleStorage.get(date,requestedMode);
+  const data = { note:existing?.note||'', date, _modo: requestedMode, dayOfWeek: getDayOfWeek(date), subtitle: r.subtitle, title: r.title, paragrafos: r.paragrafos, canais: r.canais, reflected: false };
   OracleStorage.save(date, data);
   renderReading(data);
   renderHistory();
@@ -599,8 +679,9 @@ function renderHistory(){
     el.innerHTML = '<p style="color:var(--ink-soft);font-size:13px">Nenhuma leitura salva ainda.</p>';
     return;
   }
-  dates.slice(0,15).forEach(date=>{
-    const entry = OracleStorage.get(date);
+  dates.slice(0,30).forEach(id=>{
+    const entry = OracleStorage.entry(id);
+    const date=entry.date;
     const row = document.createElement('div');
     row.className = 'history-row';
     row.innerHTML = `
@@ -608,7 +689,7 @@ function renderHistory(){
         ${new Date(date+'T00:00:00').toLocaleDateString('pt-BR')} — ${getDayOfWeek(date)}
         <span class="history-sub"></span>
       </div>
-      <div class="history-actions"><button data-id="${date}" class="danger">excluir</button></div>`;
+      <div class="history-actions"><button data-id="${id}" class="danger">excluir</button></div>`;
     row.querySelector('.history-sub').textContent = (entry && entry.title) ? entry.title + (entry.reflected ? ' · refletido' : '') : '';
     row.querySelector('.history-date').addEventListener('click', ()=>{
       document.getElementById('dateInput').value = date;
@@ -623,7 +704,7 @@ function renderHistory(){
       if (!ok) return;
       OracleStorage.remove(btn.dataset.id);
       renderHistory();
-      if (currentReading && currentReading.date===btn.dataset.id) renderReading(null);
+      if (currentReading && currentReading.date+':'+currentReading._modo===btn.dataset.id) renderReading(null);
     });
   });
 }
@@ -652,6 +733,7 @@ function renderPerfil(){
 loadForDate(todayStr());
 renderHistory();
 renderPerfil();
+showCycles();
 })();
 </script>
 <script src="../assets/brgx-specialist.js"></script>
