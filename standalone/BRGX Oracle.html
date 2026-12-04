@@ -224,7 +224,6 @@ const TiferetEngine = {
 const MEMORIAL_BRGX_DEFAULT = {
   versao: 1,
   perfil: { nascimento: '30/03/1989', local: 'Rio Bonito, RJ', sol: 'Áries', ascendente: 'Touro', lua: 'Capricórnio', vidaCaminho: '33/6' },
-  ancora: 'organizar sem carregar',
   gatilhos: ['rejeição', 'deslealdade', 'injustiça', 'não ser prioridade', 'não ser reconhecido', 'humilhação', 'atraso', 'instabilidade financeira'],
   reguladores: ['liberdade', 'música', 'praia', 'bicicleta', 'dança', 'afeto', 'conversa profunda', 'histórias', 'tempo livre'],
   partesInternas: [
@@ -720,7 +719,6 @@ function renderPerfil(){
       ${linha('Lua', p.lua||'—')}${linha('Caminho de Vida', p.vidaCaminho||'—')}
       ${linha('Nascimento', p.nascimento||'—')}${linha('Local', p.local||'—')}
     </div>
-    <p class="perfil-ancora">Âncora: <b>${m.ancora||'—'}</b></p>
     <p class="perfil-regra">“${m.novaRegraInterna||''}”</p>
     <div class="perfil-blocos">
       <div><span class="pb-k">Partes internas</span><span class="pb-v">${(m.partesInternas||[]).length}</span></div>
